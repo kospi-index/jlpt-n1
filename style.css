@@ -284,6 +284,9 @@ mark.hl { background: transparent; color: var(--accent); font-weight: 700; text-
   font-family: var(--font-jp-serif); font-weight: 700;
   font-size: clamp(44px, 13vw, 76px); line-height: 1.2; letter-spacing: .02em;
 }
+/* 긴 표제어(가타카나 외래어 등)는 한 줄에 들어오도록 글자 크기를 줄임 */
+.card-word.long { font-size: clamp(30px, 9vw, 56px); }
+.card-word.xlong { font-size: clamp(26px, 7.5vw, 48px); }
 .card-hint { font-size: 13px; color: var(--text-3); text-align: center; }
 .card-back-body { flex: 1; display: flex; flex-direction: column; gap: 16px; padding-top: 6px; }
 .back-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
@@ -550,3 +553,61 @@ kbd { font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5p
 .kanji-connect p { margin: 2px 0 0; color: var(--text-2); }
 .kanji-foot { margin: 0; font-size: 11px; color: var(--text-3); }
 @media (max-width: 380px) { .kanji-glyph { font-size: 34px; width: 44px; } .kanji-item { padding: 10px; gap: 10px; } }
+
+/* ---------- 13) 모바일 한 화면 암기 카드 (아이폰 세로, 768px 미만) ----------
+   카드 화면(.is-study)에서는 페이지 스크롤 없이 [카드 + 버튼]이 남은 높이에 꼭 맞게 들어간다.
+   - 높이는 100dvh(주소창·툴바 변화에 따라 실시간 조정) − 상단 바 − 하단 탭 − 안전 영역
+   - 뒷면 내용이 길면 카드 안에서만 스크롤되고, 버튼은 항상 화면에 고정된다.
+   PC·태블릿(768px 이상)은 이 블록의 영향을 받지 않는다. */
+@media (max-width: 767px) {
+  :root { --topbar-h: 52px; --tabbar-h: 56px; }
+
+  .view.is-study {
+    height: calc(100vh - var(--topbar-h) - var(--tabbar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); /* dvh 미지원 대비 */
+    height: calc(100dvh - var(--topbar-h) - var(--tabbar-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-top: 8px;
+    padding-bottom: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+    overflow: hidden;
+  }
+  .is-study .session-meta { margin: 0; flex: none; font-size: 12px; }
+  .is-study .pill { padding: 2px 9px; }
+
+  .is-study .flashcard { flex: 1 1 auto; min-height: 0; }
+  .is-study .flashcard-inner { height: 100%; grid-template-rows: minmax(0, 1fr); }
+  .is-study .card-face {
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 10px 16px 14px;
+  }
+  .is-study .card-top { min-height: 40px; }
+  .is-study .card-front-body { padding: 8px 0; }
+  .is-study .card-word { font-size: clamp(40px, 12vw, 60px); }
+  .is-study .card-word.long { font-size: clamp(30px, 9vw, 44px); }
+  .is-study .card-word.xlong { font-size: clamp(26px, 7.5vw, 38px); }
+  .is-study .card-back-body { gap: 10px; padding-top: 2px; }
+  .is-study .back-head { gap: 4px 12px; }
+  .is-study .back-word { font-size: 32px; }
+  .is-study .back-reading { font-size: 18px; padding-bottom: 2px; }
+  .is-study .back-meaning { font-size: 20px; }
+  .is-study .example-jp { font-size: 16px; line-height: 1.6; }
+  .is-study .example-ko { font-size: 14px; }
+  .is-study .kanji-panel > summary { min-height: 40px; }
+
+  .is-study #cardActions { flex: none; }
+  .is-study .rate-bar { margin-top: 0; gap: 8px; }
+  .is-study .rate-btn { min-height: 54px; border-radius: 14px; }
+  .is-study .reveal-btn { margin-top: 0; min-height: 54px; }
+}
+/* 화면 높이가 낮은 기기(아이폰 SE, Safari 툴바가 펼쳐진 상태 등): 한 단계 더 압축 */
+@media (max-width: 767px) and (max-height: 640px) {
+  .view.is-study { padding-top: 6px; padding-bottom: 6px; gap: 6px; }
+  .is-study .card-face { padding: 6px 14px 10px; }
+  .is-study .card-top { min-height: 36px; }
+  .is-study .speak-btn, .is-study .star-btn { width: 36px; height: 36px; }
+  .is-study .card-word { font-size: clamp(36px, 11vw, 52px); }
+  .is-study .card-word.long { font-size: clamp(30px, 9vw, 44px); }
+  .is-study .card-word.xlong { font-size: clamp(26px, 7.5vw, 38px); }
+  .is-study .back-word { font-size: 28px; }
+  .is-study .back-meaning { font-size: 18px; }
+  .is-study .rate-btn, .is-study .reveal-btn { min-height: 48px; }
+}

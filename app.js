@@ -663,7 +663,7 @@ function kanjiPanelHTML(w) {
     return `<li class="kanji-item">
         <div class="kanji-glyph" lang="ja">${escapeHTML(c)}</div>
         <div class="kanji-info">
-          <div class="kanji-ko">${escapeHTML(k.ko)}${k.kr ? ` <span class="kr-form" title="한국 한자 표기">한국 한자 <b lang="zh-Hant">${escapeHTML(k.kr)}</b></span>` : ''}</div>
+          <div class="kanji-ko">${escapeHTML(k.ko || '한국식 훈음 없음')}${k.kr ? ` <span class="kr-form" title="한국 한자 표기">한국 한자 <b lang="zh-Hant">${escapeHTML(k.kr)}</b></span>` : ''}</div>
           <div class="kanji-meaning">${escapeHTML(k.meaning)}</div>
           <dl class="kanji-readings" lang="ja">
             <div><dt>음독</dt><dd>${on || '<span class="none">-</span>'}</dd></div>
@@ -730,6 +730,7 @@ Views.home = {
 
   render(el) {
     this.el = el;
+    el.classList.remove('is-study'); // 모바일 한 화면 레이아웃은 카드 화면에서만 사용
     const s = App.ensureSession();
     // 데이터에서 삭제된 단어가 대기열에 있으면 건너뜀
     while (s.queue.length && !App.byId.has(s.queue[0])) s.queue.shift();
@@ -743,6 +744,7 @@ Views.home = {
     const reviewLeft = s.queue.length - newLeft;
     const status = SRS.status(p);
     this.revealed = false;
+    el.classList.add('is-study');
 
     el.innerHTML = `
       <div class="session-meta">
@@ -756,7 +758,7 @@ Views.home = {
         <div class="flashcard-inner">
           <section class="card-face card-front">
             <div class="card-top">${posTag(w)}<div class="card-top-right">${starBtn(id)}${speakBtn(w.reading)}</div></div>
-            <div class="card-front-body"><div class="card-word" lang="ja">${escapeHTML(w.word)}</div></div>
+            <div class="card-front-body"><div class="card-word${w.word.length >= 9 ? ' xlong' : w.word.length >= 7 ? ' long' : ''}" lang="ja">${escapeHTML(w.word)}</div></div>
             <div class="card-hint">${status === 'new' ? '<b>NEW</b> · ' : `${STATUS_LABELS[status]} · `}탭해서 뜻 보기</div>
           </section>
           <section class="card-face card-back" aria-hidden="true">
@@ -1615,6 +1617,7 @@ const App = {
     const changed = route !== this.route;
     this.route = route;
     UI.closeSheet();
+    $('#view').classList.remove('is-study'); // 다른 화면으로 이동하면 카드 전용 레이아웃 해제
     Views[route].render($('#view'));
     $$('.tab').forEach((t) => {
       const on = t.dataset.route === route;
